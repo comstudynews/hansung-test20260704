@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>과제 관리 서비스 - 와이어프레임 테마 MVP</title>
+  <style>
+    /* Google Fonts 로드 */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      
+      /* 신뢰감을 주는 파란색 계열 주 색상 */
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-text: #1e40af;
+      
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --border-color: #cbd5e1; /* 와이어프레임 느낌의 명확한 보더선 */
+      
+      --success: #15803d;
+      --success-light: #f0fdf4;
+      --success-text: #166534;
+      
+      --warning: #d97706;
+      --warning-light: #fff7ed;
+      --warning-text: #9a3412;
+      
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --danger-text: #991b1b;
+      
+      --gray-badge: #64748b;
+      --gray-badge-light: #f1f5f9;
+      --gray-badge-text: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 80px;
+    }
+
+    /* 1. PC 화면 기준 중앙 정렬 및 가로폭 제한 */
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* 헤더 스타일 - 통일감 있는 네이비 블루 테마 */
+    header {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: 12px;
+      margin-bottom: 28px;
+      border: 1px solid #172554;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #93c5fd;
+      margin-top: 3px;
+    }
+
+    /* 버튼 스타일 - 주요 및 보조 버튼 구분 명확화 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      gap: 6px;
+      /* 애니메이션 배제 (가벼운 배경 전환만 허용) */
+      transition: background-color 0.1s ease, border-color 0.1s ease;
+    }
+
+    /* 주요 버튼 (Solid Blue) */
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* 보조 버튼 (Outline / Gray Border) */
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text-sub);
+      border-color: var(--border-color);
+    }
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      border-color: #94a3b8;
+    }
+
+    /* 알림 배너 */
+    .alert-banner {
+      background-color: var(--warning-light);
+      border: 1px solid #ffedd5;
+      color: var(--warning-text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      border-left: 4px solid var(--warning);
+    }
+
+    .error-banner {
+      background-color: var(--danger-light);
+      border: 1px solid #fecaca;
+      color: var(--danger-text);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      border-left: 4px solid var(--danger);
+    }
+
+    /* 뷰 영역 제어 */
+    .view-container {
+      display: none;
+    }
+
+    .view-container.active {
+      display: block;
+    }
+
+    /* 대시보드 상단 필터 및 컨트롤 */
+    .dashboard-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      background-color: #e2e8f0;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .filter-tab {
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-main);
+    }
+
+    .filter-tab.active {
+      background-color: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* 과제 목록 카드 스타일 */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.01);
+    }
+
+    .task-card:hover {
+      border-color: #94a3b8;
+      background-color: #fafafa;
+    }
+
+    .task-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* D-day 배지 가독성 강화 (볼드 및 직관적 규격) */
+    .dday-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 95px;
+      padding: 8px 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid transparent;
+    }
+
+    .dday-badge.d-day {
+      background-color: var(--danger-light);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .dday-badge.d-future {
+      background-color: var(--primary-light);
+      color: var(--primary-text);
+      border-color: #bfdbfe;
+    }
+
+    .dday-badge.d-past {
+      background-color: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    .dday-badge.d-review {
+      background-color: var(--warning-light);
+      color: var(--warning);
+      border-color: #fde047;
+    }
+
+    .task-details-summary {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-course {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-text);
+      margin-bottom: 2px;
+      display: block;
+      text-transform: uppercase;
+    }
+
+    .task-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-meta-row {
+      display: flex;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .task-action-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: 16px;
+    }
+
+    /* 상태 배지 스타일 (둥근 알약 모양 적용) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 9999px;
+      line-height: 1;
+      border: 1px solid transparent;
+    }
+
+    .badge-status-todo {
+      background-color: var(--gray-badge-light);
+      color: var(--gray-badge-text);
+      border-color: #cbd5e1;
+    }
+
+    .badge-status-doing {
+      background-color: var(--primary-light);
+      color: var(--primary-text);
+      border-color: #bfdbfe;
+    }
+
+    .badge-status-done {
+      background-color: var(--success-light);
+      color: var(--success-text);
+      border-color: #bbf7d0;
+    }
+
+    .badge-review {
+      background-color: var(--warning-light);
+      color: var(--warning-text);
+      border: 1px solid #fed7aa;
+      border-radius: 6px;
+      padding: 4px 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--card-bg);
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+    }
+
+    /* 입력 폼 카드 스타일 (와이어프레임 정돈) */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.01);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 6px;
+      color: var(--primary-text);
+    }
+
+    /* 입력 폼 라벨과 입력칸의 격자 정돈 */
+    .form-group {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background-color: #ffffff;
+      transition: border-color 0.1s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 110px;
+      font-family: inherit;
+    }
+
+    .checkbox-group {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-group label {
+      margin-bottom: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 18px;
+    }
+
+    /* 상세 화면 그리드 배치 정밀화 */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 18px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .detail-label {
+      font-weight: 700;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      border-right: 2px solid var(--border-color);
+      padding-right: 12px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .detail-value {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      padding-left: 4px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    
+    <header>
+      <div>
+        <h1>과제 관리 서비스</h1>
+        <p>대학생을 위한 클릭형 과제 관리 웹 시제품</p>
+      </div>
+      <div id="header-time-badge" style="font-size: 0.85rem; color: #93c5fd; font-weight: 600; background-color: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px;">
+        기준 시각: 2026-07-04
+      </div>
+    </header>
+
+    <!-- 확인 필요 과제 알림 배너 -->
+    <div id="alert-banner" class="alert-banner" style="display: none;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>확인이 필요한 과제가 존재합니다. 마감일과 상세 명세를 확인해 주십시오.</span>
+    </div>
+
+
+    <!-- =========================================
+         VIEW 1. 과제 대시보드 화면
+         ========================================= -->
+    <div id="dashboard-view" class="view-container active">
+      <div class="dashboard-controls">
+        <div class="filter-tabs" id="filter-tabs">
+          <button class="filter-tab active" onclick="setFilter('전체')">전체</button>
+          <button class="filter-tab" onclick="setFilter('미착수')">미착수</button>
+          <button class="filter-tab" onclick="setFilter('진행 중')">진행 중</button>
+          <button class="filter-tab" onclick="setFilter('제출 완료')">제출 완료</button>
+        </div>
+        <button class="btn btn-primary" onclick="switchView('add')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          과제 추가
+        </button>
+      </div>
+
+      <div class="task-list" id="task-list-container">
+        <!-- 과제 목록 카드가 동적으로 주입됩니다 -->
+      </div>
+    </div>
+
+
+    <!-- =========================================
+         VIEW 2. 공지에서 과제 추가 화면
+         ========================================= -->
+    <div id="add-view" class="view-container">
+      <div class="card">
+        <h2>공지 원문 입력</h2>
+        <div class="form-group">
+          <label for="notice-source">수업 공지 사항 원문</label>
+          <textarea id="notice-source" class="form-control" placeholder="과제 공지사항 원문을 이곳에 붙여넣어 주세요. (예: '[디지털업무혁신]...' 혹은 '데이터베이스실습...' 등)"></textarea>
+        </div>
+        <button class="btn btn-secondary" onclick="handleCreateDraft()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+          </svg>
+          초안 만들기
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>과제 정보 수정 및 확인</h2>
+        <div id="add-error-banner" class="error-banner">필수 정보가 비어 있습니다. (과목명, 과제명, 마감일은 필수입니다)</div>
+        
+        <form id="task-form" onsubmit="event.preventDefault();">
+          <div class="form-group">
+            <label for="form-course">과목명 *</label>
+            <input type="text" id="form-course" class="form-control" placeholder="예: 디지털업무혁신">
+          </div>
+          <div class="form-group">
+            <label for="form-title">과제명 *</label>
+            <input type="text" id="form-title" class="form-control" placeholder="예: 서비스 기획서 작성">
+          </div>
+          <div class="form-group">
+            <label for="form-due">마감일 *</label>
+            <input type="datetime-local" id="form-due" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="form-method">제출 방법</label>
+            <input type="text" id="form-method" class="form-control" placeholder="예: PDF 업로드, 이메일 제출 등">
+          </div>
+          <div class="form-group">
+            <label for="form-format">제출 형식</label>
+            <input type="text" id="form-format" class="form-control" placeholder="예: PDF, ZIP, SQL 파일 등">
+          </div>
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="form-review">
+            <label for="form-review">확인 필요 항목 (정보 점검이 필요한 경우 활성화)</label>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="switchView('dashboard')">취소</button>
+            <button type="button" class="btn btn-primary" onclick="handleSaveTask()">확인 후 저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- =========================================
+         VIEW 3. 과제 상세 화면
+         ========================================= -->
+    <div id="detail-view" class="view-container">
+      <div class="card">
+        <h2>과제 상세 정보</h2>
+        
+        <div class="detail-grid">
+          <div class="detail-label">과목명</div>
+          <div id="d-course" class="detail-value"></div>
+
+          <div class="detail-label">과제명</div>
+          <div id="d-title" class="detail-value" style="font-weight: 600;"></div>
+
+          <div class="detail-label">마감일</div>
+          <div id="d-due" class="detail-value"></div>
+
+          <div class="detail-label">제출 방법</div>
+          <div id="d-method" class="detail-value"></div>
+
+          <div class="detail-label">제출 형식</div>
+          <div id="d-format" class="detail-value"></div>
+
+          <div class="detail-label">상태 변경 *</div>
+          <div class="detail-value">
+            <select id="d-status-select" class="form-control" style="max-width: 200px;">
+              <option value="미착수">미착수</option>
+              <option value="진행 중">진행 중</option>
+              <option value="제출 완료">제출 완료</option>
+            </select>
+          </div>
+
+          <div class="detail-label" style="align-self: flex-start;">메모 입력</div>
+          <div class="detail-value">
+            <textarea id="d-memo" class="form-control" placeholder="과제 수행에 필요한 수동 메모를 작성하세요."></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="switchView('dashboard')">대시보드로</button>
+          <button class="btn btn-primary" onclick="handleSaveDetail()">저장</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================
+    // 1. 기준 시간 및 샘플 과제 데이터 정의 (4개)
+    // =========================================
+    const BASE_TIME = new Date("2026-07-04T16:30:00+09:00");
+
+    const tasks = [
+      {
+        id: "task-001",
+        courseName: "디지털업무혁신",
+        title: "서비스 기획서 작성",
+        dueAt: "2026-07-11T23:59",
+        submissionMethod: "PDF 업로드",
+        submissionFormat: "PDF",
+        status: "미착수",
+        needsReview: false,
+        memo: "팀원들과 초안 회의 필요"
+      },
+      {
+        id: "task-002",
+        courseName: "데이터베이스실습",
+        title: "SQL 튜닝 보고서 제출",
+        dueAt: "2026-07-04T18:00",
+        submissionMethod: "LMS 과제함",
+        submissionFormat: "HWP 파일",
+        status: "진행 중",
+        needsReview: false,
+        memo: "실습 계정 세션 재확인 요망"
+      },
+      {
+        id: "task-003",
+        courseName: "알고리즘",
+        title: "정렬 알고리즘 구현 코드",
+        dueAt: "2026-07-02T23:59",
+        submissionMethod: "GitHub Repository",
+        submissionFormat: "소스 코드 (.js)",
+        status: "제출 완료",
+        needsReview: false,
+        memo: "커밋 완료 및 푸시 확인"
+      },
+      {
+        id: "task-004",
+        courseName: "웹프로그래밍",
+        title: "기말 프로젝트 제안서",
+        dueAt: "2026-07-20T23:59",
+        submissionMethod: "이메일 제출",
+        submissionFormat: "ZIP 파일",
+        status: "미착수",
+        needsReview: true,
+        memo: ""
+      }
+    ];
+
+    let currentFilter = "전체";
+    let selectedTaskId = null;
+
+    // =========================================
+    // 2. 초기 렌더링 실행
+    // =========================================
+    window.onload = function() {
+      renderDashboard();
+    };
+
+    // =========================================
+    // 3. 화면 전환
+    // =========================================
+    function switchView(viewId) {
+      document.querySelectorAll('.view-container').forEach(view => {
+        view.classList.remove('active');
+      });
+      document.getElementById(`${viewId}-view`).classList.add('active');
+
+      if (viewId === 'dashboard') {
+        renderDashboard();
+      } else if (viewId === 'add') {
+        resetAddForm();
+      }
+    }
+
+    function resetAddForm() {
+      document.getElementById('notice-source').value = '';
+      document.getElementById('form-course').value = '';
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-due').value = '';
+      document.getElementById('form-method').value = '';
+      document.getElementById('form-format').value = '';
+      document.getElementById('form-review').checked = false;
+      document.getElementById('add-error-banner').style.display = 'none';
+    }
+
+    // =========================================
+    // 4. D-day 계산 로직 (기준일 2026-07-04 기준)
+    // =========================================
+    function calculateDDay(dueAt, needsReview) {
+      if (!dueAt || needsReview) {
+        return "확인 필요";
+      }
+
+      const dueDate = new Date(dueAt.split('T')[0]);
+      
+      // 기준 시간 (2026-07-04) 자정 기준으로 비교
+      const baseDate = new Date(BASE_TIME);
+      baseDate.setHours(0, 0, 0, 0);
+      dueDate.setHours(0, 0, 0, 0);
+
+      const diffTime = dueDate - baseDate;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) {
+        return "마감 지남";
+      } else if (diffDays === 0) {
+        return "D-day";
+      } else {
+        return `D-${diffDays}`;
+      }
+    }
+
+    function getDDayClass(ddayStr) {
+      if (ddayStr === "확인 필요") return "d-review";
+      if (ddayStr === "마감 지남") return "d-past";
+      if (ddayStr === "D-day") return "d-day";
+      return "d-future";
+    }
+
+    function formatDateTime(dateTimeStr) {
+      if (!dateTimeStr) return "-";
+      return dateTimeStr.replace('T', ' ');
+    }
+
+    // =========================================
+    // 5. 필터링 및 대시보드 렌더링
+    // =========================================
+    function setFilter(filter) {
+      currentFilter = filter;
+      
+      const tabs = document.querySelectorAll('#filter-tabs .filter-tab');
+      tabs.forEach(tab => {
+        if (tab.textContent.trim() === filter) {
+          tab.classList.add('active');
+        } else {
+          tab.classList.remove('active');
+        }
+      });
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const container = document.getElementById('task-list-container');
+      container.innerHTML = '';
+
+      // 1) 확인 필요 경고 배너 제어
+      const alertBanner = document.getElementById('alert-banner');
+      const hasNeedsReview = tasks.some(t => t.needsReview || !t.dueAt);
+      if (hasNeedsReview) {
+        alertBanner.style.display = 'flex';
+      } else {
+        alertBanner.style.display = 'none';
+      }
+
+      // 2) 필터링
+      let filtered = tasks;
+      if (currentFilter !== "전체") {
+        filtered = tasks.filter(t => t.status === currentFilter);
+      }
+
+      // 3) 마감일 임박순 정렬
+      const sorted = [...filtered].sort((a, b) => {
+        if (!a.dueAt) return 1;
+        if (!b.dueAt) return -1;
+        return new Date(a.dueAt) - new Date(b.dueAt);
+      });
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+          ${currentFilter} 상태의 과제가 없습니다.
+        </div>`;
+        return;
+      }
+
+      // 4) 카드 목록 동적 그리기
+      sorted.forEach(task => {
+        const dday = calculateDDay(task.dueAt, task.needsReview);
+        const ddayClass = getDDayClass(dday);
+        
+        let statusBadgeClass = "badge-status-todo";
+        if (task.status === "진행 중") statusBadgeClass = "badge-status-doing";
+        if (task.status === "제출 완료") statusBadgeClass = "badge-status-done";
+
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        
+        card.innerHTML = `
+          <div class="task-info">
+            <div class="dday-badge ${ddayClass}">${dday}</div>
+            <div class="task-details-summary">
+              <span class="task-course">${task.courseName}</span>
+              <div class="task-title">${task.title}</div>
+              <div class="task-meta-row">
+                <span>마감일: ${formatDateTime(task.dueAt)}</span>
+                ${task.submissionMethod ? `<span>| 제출 방법: ${task.submissionMethod}</span>` : ''}
+                ${task.submissionFormat ? `<span>| 형식: ${task.submissionFormat}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="task-action-area">
+            ${task.needsReview ? '<span class="badge badge-review">확인 필요</span>' : ''}
+            <span class="badge ${statusBadgeClass}">${task.status}</span>
+            <button class="btn btn-secondary" onclick="goToDetailView('${task.id}')">상세 보기</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // =========================================
+    // 6. 공지에서 과제 추가 비즈니스 로직
+    // =========================================
+    function parseNoticeTemp(text) {
+      let draft = {
+        courseName: "디지털업무혁신",
+        title: "서비스 기획서 작성",
+        dueAt: "2026-07-11T23:59",
+        submissionMethod: "PDF 업로드",
+        submissionFormat: "PDF",
+        needsReview: false
+      };
+
+      if (text.includes("데이터베이스") || text.includes("SQL")) {
+        draft = {
+          courseName: "데이터베이스실습",
+          title: "SQL 튜닝 보고서 제출",
+          dueAt: "2026-07-04T18:00",
+          submissionMethod: "LMS 과제함",
+          submissionFormat: "HWP 파일",
+          needsReview: true
+        };
+      }
+      
+      return draft;
+    }
+
+    function handleCreateDraft() {
+      const sourceText = document.getElementById('notice-source').value.trim();
+      const draft = parseNoticeTemp(sourceText);
+      
+      document.getElementById('form-course').value = draft.courseName;
+      document.getElementById('form-title').value = draft.title;
+      document.getElementById('form-due').value = draft.dueAt;
+      document.getElementById('form-method').value = draft.submissionMethod;
+      document.getElementById('form-format').value = draft.submissionFormat;
+      document.getElementById('form-review').checked = draft.needsReview;
+    }
+
+    function handleSaveTask() {
+      const courseName = document.getElementById('form-course').value.trim();
+      const title = document.getElementById('form-title').value.trim();
+      const dueAt = document.getElementById('form-due').value;
+      const submissionMethod = document.getElementById('form-method').value.trim();
+      const submissionFormat = document.getElementById('form-format').value.trim();
+      const needsReview = document.getElementById('form-review').checked;
+
+      const errorBanner = document.getElementById('add-error-banner');
+      errorBanner.style.display = 'none';
+
+      if (!courseName || !title || !dueAt) {
+        errorBanner.style.display = 'flex';
+        return;
+      }
+
+      const newId = `task-${Date.now()}`;
+      tasks.push({
+        id: newId,
+        courseName,
+        title,
+        dueAt,
+        submissionMethod,
+        submissionFormat,
+        status: "미착수",
+        needsReview,
+        memo: ""
+      });
+
+      switchView('dashboard');
+    }
+
+    // =========================================
+    // 7. 과제 상세 화면 전환 및 제어
+    // =========================================
+    function goToDetailView(taskId) {
+      selectedTaskId = taskId;
+      const task = tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      // 상세 뷰 정보 대입
+      document.getElementById('d-course').textContent = task.courseName;
+      document.getElementById('d-title').textContent = task.title;
+      document.getElementById('d-due').textContent = formatDateTime(task.dueAt);
+      document.getElementById('d-method').textContent = task.submissionMethod || "-";
+      document.getElementById('d-format').textContent = task.submissionFormat || "-";
+      
+      // 상태 select 대입
+      document.getElementById('d-status-select').value = task.status;
+      
+      // 메모 textarea 대입
+      document.getElementById('d-memo').value = task.memo || "";
+
+      // 화면 전환
+      switchView('detail');
+    }
+
+    function handleSaveDetail() {
+      const taskIndex = tasks.findIndex(t => t.id === selectedTaskId);
+      if (taskIndex !== -1) {
+        const newStatus = document.getElementById('d-status-select').value;
+        const newMemo = document.getElementById('d-memo').value.trim();
+
+        // 데이터 반영
+        tasks[taskIndex].status = newStatus;
+        tasks[taskIndex].memo = newMemo;
+
+        // 대시보드로 복귀
+        switchView('dashboard');
+      }
+    }
+  </script>
+</body>
+</html>
